@@ -107,6 +107,35 @@ describe("brunella's Ritual-Grimoire", () => {
   });
 });
 
+describe("brunella-alt's Guardian Amulet", () => {
+  const c = load(brunellaAlt);
+  const amulet = c.resources.find((r) => r.name === "Guardian Amulet");
+
+  it("has no longbow and nothing left of it", () => {
+    expect(c.weapons ?? []).toHaveLength(0);
+    expect(c.innateSpells.some((s) => s.name === "Ensnaring Strike")).toBe(false);
+    expect(c.resources.some((r) => r.name.includes("Longbow"))).toBe(false);
+  });
+
+  it("casts Spirit Guardians once per day, recharging at dawn", () => {
+    expect(amulet?.itemSpell?.name).toBe("Spirit Guardians");
+    expect(amulet?.max).toBe(1);
+    expect(amulet?.recharge).toBe("dawn");
+    expect(amulet?.rechargeDice).toBeUndefined();
+  });
+
+  // The amulet sets no DC of its own, so the spell uses hers.
+  it("authors no item DC", () => {
+    expect(amulet?.itemSpell?.saveDc).toBeUndefined();
+  });
+
+  it("grants a 3rd-level concentration spell", () => {
+    const s = c.innateSpells.find((x) => x.name === "Spirit Guardians");
+    expect(s?.level).toBe(3);
+    expect(s?.concentration).toBe(true);
+  });
+});
+
 describe("brunella at Bard 6", () => {
   const c = load(brunella);
 
