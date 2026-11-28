@@ -1,10 +1,14 @@
 import { useState, type ReactNode } from "react";
 import type { Cantrip } from "@/types/character";
+import { useCharacter } from "@/store/character";
 import Icon from "../ui/Icon";
+import QuickStatsLine from "./QuickStatsLine";
+import { resolveQuickStats } from "@/lib/quickStats";
 import { SpellComponentsText } from "../SpellComponentsText";
 import { SCHOOL_COLORS, SCHOOL_ICONS } from "@/lib/constants";
 
 export default function CompactCantripRow({ spell }: { spell: Cantrip }) {
+  const c = useCharacter((s) => s.character);
   const [open, setOpen] = useState(false);
   const school = SCHOOL_COLORS[spell.school];
 
@@ -58,6 +62,7 @@ export default function CompactCantripRow({ spell }: { spell: Cantrip }) {
       </button>
       {open && (
         <div className="px-2 pb-2 pt-1 border-t border-outline-variant/30 animate-fade-in">
+          <QuickStatsLine stats={resolveQuickStats(c, spell)} level={c.level} />
           <div className="grid grid-cols-2 gap-x-2 text-[10px]">
             {spell.castingTime && <Meta label="Cast" value={spell.castingTime} />}
             {spell.range && <Meta label="Range" value={spell.range} />}

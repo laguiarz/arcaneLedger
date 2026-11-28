@@ -2,6 +2,8 @@ import { useState, type ReactNode } from "react";
 import { useCharacter, freeCastsRemaining } from "@/store/character";
 import type { Spell, SpellLevel } from "@/types/character";
 import Icon from "../ui/Icon";
+import QuickStatsLine from "./QuickStatsLine";
+import { resolveQuickStats } from "@/lib/quickStats";
 import AlwaysPreparedChip from "../AlwaysPreparedChip";
 import { isAlwaysPrepared } from "@/lib/alwaysPrepared";
 import { SpellComponentsText } from "../SpellComponentsText";
@@ -175,6 +177,7 @@ export default function CompactSpellRow({ spell }: { spell: Spell }) {
 
       {open && (
         <div className="px-2 pb-2 pt-1 border-t border-outline-variant/30 animate-fade-in">
+          <QuickStatsLine stats={resolveQuickStats(c, spell)} level={c.level} />
           <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] mt-1">
             {spell.castingTime && (
               <Meta label="Cast" value={spell.castingTime} />
