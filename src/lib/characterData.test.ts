@@ -136,6 +136,22 @@ describe("brunella-alt's Guardian Amulet", () => {
   });
 });
 
+describe("brunella-alt's spells", () => {
+  const c = load(brunellaAlt);
+
+  // DM-approved: Astral Flood (D&D Beyond Drops) in place of Slow.
+  it("prepares Astral Flood instead of Slow", () => {
+    expect(c.preparedSpells).toContain("Astral Flood");
+    expect(c.preparedSpells).not.toContain("Slow");
+    expect(c.spellbook.some((s) => s.name === "Slow")).toBe(false);
+    expect(c.spellbook.find((s) => s.name === "Astral Flood")?.level).toBe(3);
+  });
+
+  it("still prepares 10 + 2", () => {
+    expect(c.preparedSpells).toHaveLength(12);
+  });
+});
+
 describe("brunella at Bard 6", () => {
   const c = load(brunella);
 
