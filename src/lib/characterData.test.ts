@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import brunella from "../../public/characters/brunella.json";
+import brunellaAlt from "../../public/characters/brunella-alt.json";
 import lyari from "../../public/characters/lyari.json";
 import type { Character } from "@/types/character";
 import { normalizeAbilities } from "./abilities";
@@ -20,6 +21,7 @@ function load(raw: unknown): Character {
 
 const CHARACTERS: Array<[string, Character]> = [
   ["brunella", load(brunella)],
+  ["brunella-alt", load(brunellaAlt)],
   ["lyari", load(lyari)],
 ];
 
