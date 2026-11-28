@@ -25,6 +25,8 @@ import CompactSpellRow from "@/components/encounter/CompactSpellRow";
 import CompactCantripRow from "@/components/encounter/CompactCantripRow";
 import CompactRitualRow from "@/components/encounter/CompactRitualRow";
 import CompactResourceRow from "@/components/encounter/CompactResourceRow";
+import { resolveQuickStats, dealsDamage } from "@/lib/quickStats";
+import { NO_QUICK_STATS } from "@/data/quickStats";
 
 export default function Encounter() {
   const c = useCharacter((s) => s.character);
@@ -35,6 +37,7 @@ export default function Encounter() {
   const refund = useCharacter((s) => s.refundSlot);
 
   const [filter, setFilter] = useState<ActionFilter>("all");
+  const [dmgOnly, setDmgOnly] = useState(false);
 
   // `preparedNonRituals` already returns EVERY prepared spellbook spell,
   // rituals included — the name is a lie (see character.ts), and it already
@@ -45,16 +48,34 @@ export default function Encounter() {
   const prepared = useMemo(() => preparedNonRituals(c), [c]);
 
   // Rituals are not part of the action economy — ritualising is never an
-  // Action, Bonus Action or Reaction — so this section is `All`-only and is
-  // NOT wired into `nothingMatches`.
+  // Action, Bonus Action or Reaction — and they aren't combat damage options
+  // either (none of the current ones deal damage). So this section shows only
+  // under `All` with Dmg off, and is NOT wired into `nothingMatches`.
   const ritualsCastable = useMemo(() => encounterRituals(c), [c]);
   const ritualsToPrepare = useMemo(() => ritualsNeedingPreparation(c), [c]);
   const showRituals = ritualsCastable.length > 0 || ritualsToPrepare.length > 0;
 
   // Apply the active action-economy filter to each list. Spells/cantrips match
   // by castingTime; resources by their actionType tag. "all" passes everything.
-  const resources = c.resources.filter((r) => actionTypeMatchesFilter(filter, r.actionType));
-  const cantrips = c.cantrips.filter((s) => castingTimeMatchesFilter(filter, s.castingTime));
+  // Then, under Dmg, keep only rows whose quick stats deal damage — resolved
+  // with the SAME function the chips use, so the filter and the chips agree.
+  // Rows that pass the action filter but have no quick stats at all are
+  // counted, so the footnote can say they were hidden rather than dropping
+  // them silently. Features on the catalog's no-stats list are KNOWN not to
+  // deal damage (passives like Bonus Proficiencies), so they are not "unknown".
+  let noStatsCount = 0;
+  const dmgPass = (row: Parameters<typeof resolveQuickStats>[1]) => {
+    if (!dmgOnly) return true;
+    const stats = resolveQuickStats(c, row);
+    if (!stats && !NO_QUICK_STATS.has(row.name)) noStatsCount++;
+    return dealsDamage(stats);
+  };
+  const resources = c.resources
+    .filter((r) => actionTypeMatchesFilter(filter, r.actionType))
+    .filter(dmgPass);
+  const cantrips = c.cantrips
+    .filter((s) => castingTimeMatchesFilter(filter, s.castingTime))
+    .filter(dmgPass);
   // Item-bound spells are cast from their item's charges, over in the resource
   // list. Left in here they would also render a slot-backed Cast button — which
   // for a spell off your class list is a cast you cannot legally make, and
@@ -62,14 +83,16 @@ export default function Encounter() {
   const itemSpellNames = itemBoundSpellNames(c);
   const innate = c.innateSpells
     .filter((s) => !itemSpellNames.has(s.name))
-    .filter((s) => castingTimeMatchesFilter(filter, s.castingTime));
-  const preparedFiltered = prepared.filter((s) =>
-    castingTimeMatchesFilter(filter, s.castingTime),
-  );
+    .filter((s) => castingTimeMatchesFilter(filter, s.castingTime))
+    .filter(dmgPass);
+  const preparedFiltered = prepared
+    .filter((s) => castingTimeMatchesFilter(filter, s.castingTime))
+    .filter(dmgPass);
 
-  // Under a specific filter, hide a section entirely when it has no matches.
-  // Under "All", keep sections visible (with their empty hints) as before.
-  const filtering = filter !== "all";
+  // Under a specific filter (or Dmg), hide a section entirely when it has no
+  // matches. Under "All" with Dmg off, keep sections visible (with their empty
+  // hints) as before.
+  const filtering = filter !== "all" || dmgOnly;
   const showResources = !filtering || resources.length > 0;
   const showCantrips = !filtering || cantrips.length > 0;
   const showInnate = innate.length > 0;
@@ -148,11 +171,16 @@ export default function Encounter() {
 
       <ConcentrationBar />
 
-      <ActionFilterBar active={filter} onChange={setFilter} />
+      <ActionFilterBar
+        active={filter}
+        onChange={setFilter}
+        dmgOnly={dmgOnly}
+        onToggleDmg={() => setDmgOnly((v) => !v)}
+      />
 
       {nothingMatches ? (
         <p className="text-xs text-outline italic px-2 py-6 text-center">
-          No {FILTER_NOUN[filter]} options right now.
+          {emptyMessage(filter, dmgOnly)}
         </p>
       ) : (
         <section className="grid grid-cols-1 md:grid-cols-2 gap-sm">
@@ -228,8 +256,22 @@ export default function Encounter() {
           </div>
         </section>
       )}
+
+      {dmgOnly && noStatsCount > 0 && (
+        <p className="text-[10px] text-outline italic px-2 text-center">
+          {noStatsCount === 1
+            ? "1 option has no quick stats and isn't shown."
+            : `${noStatsCount} options have no quick stats and aren't shown.`}
+        </p>
+      )}
     </div>
   );
+}
+
+/** "No bonus-action damage options right now." — the parts joined, never doubled spaces. */
+function emptyMessage(filter: ActionFilter, dmgOnly: boolean): string {
+  const words = [FILTER_NOUN[filter], dmgOnly ? "damage" : ""].filter(Boolean);
+  return ["No", ...words, "options right now."].join(" ");
 }
 
 const FILTER_NOUN: Record<ActionFilter, string> = {
@@ -239,12 +281,23 @@ const FILTER_NOUN: Record<ActionFilter, string> = {
   reaction: "reaction",
 };
 
+const CHIP_BASE =
+  "inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-bold transition active:scale-95";
+const CHIP_ON =
+  "bg-primary/20 border-primary/60 text-primary shadow-[0_0_6px_rgba(233,193,118,0.25)]";
+const CHIP_OFF =
+  "bg-surface-container-low border-outline-variant/40 text-outline hover:border-primary/40 hover:text-on-surface";
+
 function ActionFilterBar({
   active,
   onChange,
+  dmgOnly,
+  onToggleDmg,
 }: {
   active: ActionFilter;
   onChange: (f: ActionFilter) => void;
+  dmgOnly: boolean;
+  onToggleDmg: () => void;
 }) {
   return (
     <div
@@ -260,17 +313,24 @@ function ActionFilterBar({
             type="button"
             aria-pressed={isActive}
             onClick={() => onChange(value)}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-bold transition active:scale-95 ${
-              isActive
-                ? "bg-primary/20 border-primary/60 text-primary shadow-[0_0_6px_rgba(233,193,118,0.25)]"
-                : "bg-surface-container-low border-outline-variant/40 text-outline hover:border-primary/40 hover:text-on-surface"
-            }`}
+            className={`${CHIP_BASE} ${isActive ? CHIP_ON : CHIP_OFF}`}
           >
             <Icon name={icon} size={14} filled={isActive} />
             {label}
           </button>
         );
       })}
+      {/* Independent toggle — combines with the action filter (Bonus + Dmg). */}
+      <span aria-hidden className="w-px h-5 bg-outline-variant/50 mx-0.5" />
+      <button
+        type="button"
+        aria-pressed={dmgOnly}
+        onClick={onToggleDmg}
+        className={`${CHIP_BASE} ${dmgOnly ? CHIP_ON : CHIP_OFF}`}
+      >
+        <Icon name="local_fire_department" size={14} filled={dmgOnly} />
+        Dmg
+      </button>
     </div>
   );
 }

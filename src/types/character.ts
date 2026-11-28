@@ -39,6 +39,30 @@ export interface SpellBase {
   desc?: string;
   /** Where this spell came from. Defaults to "class" when authored. */
   source?: SpellSource;
+  /** Optional per-spell override of the shared quick-stats catalog. */
+  quickStats?: QuickStats;
+}
+
+export interface QuickDamage {
+  dice: string; // "2d8"
+  type: string; // "Thunder"
+  /** 2024 Cantrip Upgrade: this part's dice COUNT ×2/×3/×4 at char level 5/11/17. */
+  scales?: boolean;
+  /** When it lands, if not on cast: "start of its turn", "enter / end turn in area". */
+  when?: string;
+}
+
+export interface QuickStats {
+  /** Only damage the spell/feature ITSELF rolls. Modifiers to other rolls
+   *  (Enlarge's +1d4 to weapon hits, Cutting Words' reduction) go in `effect`. */
+  damage?: QuickDamage[];
+  heal?: string; // "2d4 + mod"
+  attack?: "melee" | "ranged"; // spell attack roll
+  save?: { ability: Ability; onSuccess?: string }; // "half" | "none" | short text
+  upcast?: string; // "+1d8/slot"
+  effect?: string; // "Push 10 ft (fail)"
+  area?: string; // "15-ft Cube (Self)"
+  note?: string; // "Audible 300 ft"
 }
 
 export interface Cantrip extends SpellBase {
@@ -117,6 +141,9 @@ export interface Resource {
     saveDc?: number;
     attackBonus?: number;
   };
+
+  /** Optional override of the shared quick-stats catalog for this resource. */
+  quickStats?: QuickStats;
 }
 
 export type ConditionId =

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useCharacter, findSpell, spellSaveDc } from "@/store/character";
 import type { RechargeType, Resource } from "@/types/character";
 import Icon from "../ui/Icon";
+import QuickStatsLine from "./QuickStatsLine";
+import { resolveQuickStats } from "@/lib/quickStats";
 import { useInspire } from "../InspireModal";
 import DawnRecharge from "../DawnRecharge";
 
@@ -190,6 +192,7 @@ export default function CompactResourceRow({ resource }: { resource: Resource })
 
       {open && (
         <div className="px-2 pb-2 pt-1 border-t border-outline-variant/30 animate-fade-in">
+          <QuickStatsLine stats={resolveQuickStats(c, resource)} level={c.level} />
           {resource.source && (
             <div className="text-[10px] text-outline">
               <span className="label-caps">Source</span> {resource.source}
