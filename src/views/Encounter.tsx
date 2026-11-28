@@ -11,6 +11,7 @@ import {
 import type { Spell } from "@/types/character";
 import { SPELL_LEVELS } from "@/lib/constants";
 import { itemBoundSpellNames } from "@/lib/itemSpells";
+import { formatSpellCount } from "@/lib/alwaysPrepared";
 import {
   ACTION_FILTERS,
   type ActionFilter,
@@ -219,7 +220,7 @@ export default function Encounter() {
                   // Same reason the Spellbook page drops its Prepared tab: for a
                   // Bard there is no unprepared spell to tell these apart from.
                   label={preparesFromSpellbook(c) ? "Prepared Spells" : "Spells"}
-                  count={preparedFiltered.length}
+                  count={formatSpellCount(preparedFiltered)}
                 />
                 <PreparedGrouped spells={preparedFiltered} />
               </>
@@ -274,7 +275,15 @@ function ActionFilterBar({
   );
 }
 
-function SubHeader({ icon, label, count }: { icon: string; label: string; count: number }) {
+function SubHeader({
+  icon,
+  label,
+  count,
+}: {
+  icon: string;
+  label: string;
+  count: number | string;
+}) {
   return (
     <div className="flex items-center gap-2 mt-2 first:mt-0">
       <Icon name={icon} className="text-primary/80" size={16} />

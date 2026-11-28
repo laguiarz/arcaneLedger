@@ -1,9 +1,11 @@
 import { describe, it, expect } from "vitest";
 import brunella from "../../public/characters/brunella.json";
+import brunellaAlt from "../../public/characters/brunella-alt.json";
 import lyari from "../../public/characters/lyari.json";
 import type { Character } from "@/types/character";
 import { normalizeAbilities } from "./abilities";
 import { weaponAttackBonus, weaponDamageLabel } from "./weapons";
+import { formatSpellCount, isAlwaysPrepared } from "./alwaysPrepared";
 
 /**
  * Tests against the REAL library JSON, not a fixture.
@@ -20,6 +22,7 @@ function load(raw: unknown): Character {
 
 const CHARACTERS: Array<[string, Character]> = [
   ["brunella", load(brunella)],
+  ["brunella-alt", load(brunellaAlt)],
   ["lyari", load(lyari)],
 ];
 
@@ -39,6 +42,32 @@ describe.each(CHARACTERS)("%s.json", (_name, c) => {
     // mutate on a single click.
     const names = c.resources.map((r) => r.name);
     expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("lists every always-prepared spell in preparedSpells", () => {
+    // Encounter only shows spellbook spells that are in preparedSpells, so a
+    // flagged spell missing from the list would silently vanish from play.
+    for (const s of c.spellbook.filter(isAlwaysPrepared)) {
+      expect(c.preparedSpells, `${s.name} is always prepared but not listed`).toContain(s.name);
+    }
+  });
+});
+
+describe.each([
+  ["brunella", load(brunella)],
+  ["brunella-alt", load(brunellaAlt)],
+] as Array<[string, Character]>)("%s's Magical Discoveries", (_name, c) => {
+  it('counts her prepared levelled spells as "10 + 2"', () => {
+    const prepared = c.spellbook.filter((s) => s.level > 0 && c.preparedSpells.includes(s.name));
+    expect(formatSpellCount(prepared)).toBe("10 + 2");
+  });
+
+  it('flags Moonbeam and Revivify as always prepared, granted by "Lore 6"', () => {
+    for (const name of ["Moonbeam", "Revivify"]) {
+      const s = c.spellbook.find((x) => x.name === name);
+      expect(s?.alwaysPrepared, `${name} is not flagged`).toBe(true);
+      expect(s?.grantedBy).toBe("Lore 6");
+    }
   });
 });
 
@@ -102,6 +131,51 @@ describe("brunella's Ritual-Grimoire", () => {
 
   it("authors no save DC, because neither spell has a saving throw", () => {
     for (const r of rows) expect(r.itemSpell?.saveDc).toBeUndefined();
+  });
+});
+
+describe("brunella-alt's Guardian Amulet", () => {
+  const c = load(brunellaAlt);
+  const amulet = c.resources.find((r) => r.name === "Guardian Amulet");
+
+  it("has no longbow and nothing left of it", () => {
+    expect(c.weapons ?? []).toHaveLength(0);
+    expect(c.innateSpells.some((s) => s.name === "Ensnaring Strike")).toBe(false);
+    expect(c.resources.some((r) => r.name.includes("Longbow"))).toBe(false);
+  });
+
+  it("casts Spirit Guardians once per day, recharging at dawn", () => {
+    expect(amulet?.itemSpell?.name).toBe("Spirit Guardians");
+    expect(amulet?.max).toBe(1);
+    expect(amulet?.recharge).toBe("dawn");
+    expect(amulet?.rechargeDice).toBeUndefined();
+  });
+
+  // The amulet sets no DC of its own, so the spell uses hers.
+  it("authors no item DC", () => {
+    expect(amulet?.itemSpell?.saveDc).toBeUndefined();
+  });
+
+  it("grants a 3rd-level concentration spell", () => {
+    const s = c.innateSpells.find((x) => x.name === "Spirit Guardians");
+    expect(s?.level).toBe(3);
+    expect(s?.concentration).toBe(true);
+  });
+});
+
+describe("brunella-alt's spells", () => {
+  const c = load(brunellaAlt);
+
+  // DM-approved: Astral Flood (D&D Beyond Drops) in place of Slow.
+  it("prepares Astral Flood instead of Slow", () => {
+    expect(c.preparedSpells).toContain("Astral Flood");
+    expect(c.preparedSpells).not.toContain("Slow");
+    expect(c.spellbook.some((s) => s.name === "Slow")).toBe(false);
+    expect(c.spellbook.find((s) => s.name === "Astral Flood")?.level).toBe(3);
+  });
+
+  it("still prepares 10 + 2", () => {
+    expect(c.preparedSpells).toHaveLength(12);
   });
 });
 

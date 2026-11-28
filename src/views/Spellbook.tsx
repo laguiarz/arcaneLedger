@@ -14,6 +14,7 @@ import SpellCard, { CantripCard } from "@/components/SpellCard";
 import Icon from "@/components/ui/Icon";
 import SpellForm from "@/components/spells/SpellForm";
 import type { Cantrip, Spell } from "@/types/character";
+import { formatSpellCount } from "@/lib/alwaysPrepared";
 
 type Tab = "prepared" | "cantrips" | "rituals" | "all";
 
@@ -92,9 +93,17 @@ export default function Spellbook() {
         ? ritualsAvail
         : allSorted;
 
+  // Numeric totals decide "empty"; the label splits out always-prepared spells.
   const levelCounts = useMemo(() => {
     const m = new Map<number, number>();
     for (const s of tabSource) m.set(s.level, (m.get(s.level) ?? 0) + 1);
+    return m;
+  }, [tabSource]);
+  const levelLabels = useMemo(() => {
+    const byLevel = new Map<number, Spell[]>();
+    for (const s of tabSource) byLevel.set(s.level, [...(byLevel.get(s.level) ?? []), s]);
+    const m = new Map<number, string | number>();
+    for (const [lvl, spells] of byLevel) m.set(lvl, formatSpellCount(spells));
     return m;
   }, [tabSource]);
 
@@ -123,12 +132,12 @@ export default function Spellbook() {
             const active = activeTab === t.id;
             const count =
               t.id === "prepared"
-                ? prepared.length
+                ? formatSpellCount(prepared)
                 : t.id === "cantrips"
                   ? c.cantrips.length
                   : t.id === "rituals"
                     ? ritualsAvail.length
-                    : c.spellbook.length;
+                    : formatSpellCount(c.spellbook);
             return (
               <button
                 key={t.id}
@@ -170,7 +179,9 @@ export default function Spellbook() {
                   title={`Level ${l}`}
                 >
                   {l}
-                  <span className="text-outline font-mono text-[10px]">{count}</span>
+                  <span className="text-outline font-mono text-[10px]">
+                    {levelLabels.get(l) ?? count}
+                  </span>
                 </button>
               );
             })}
