@@ -174,6 +174,15 @@ describe("brunella-alt's spells", () => {
     expect(c.spellbook.find((s) => s.name === "Astral Flood")?.level).toBe(3);
   });
 
+  // User's call: Rope Trick (L2) in place of Leomund's Tiny Hut (L3). Rope Trick
+  // is Wizard-only in the 2024 PHB, so on a Bard it is a table allowance.
+  it("prepares Rope Trick instead of Leomund's Tiny Hut", () => {
+    expect(c.preparedSpells).toContain("Rope Trick");
+    expect(c.preparedSpells).not.toContain("Leomund's Tiny Hut");
+    expect(c.spellbook.some((s) => s.name === "Leomund's Tiny Hut")).toBe(false);
+    expect(c.spellbook.find((s) => s.name === "Rope Trick")?.level).toBe(2);
+  });
+
   it("still prepares 10 + 2", () => {
     expect(c.preparedSpells).toHaveLength(12);
   });
