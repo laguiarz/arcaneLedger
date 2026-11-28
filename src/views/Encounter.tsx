@@ -26,6 +26,7 @@ import CompactCantripRow from "@/components/encounter/CompactCantripRow";
 import CompactRitualRow from "@/components/encounter/CompactRitualRow";
 import CompactResourceRow from "@/components/encounter/CompactResourceRow";
 import { resolveQuickStats, dealsDamage } from "@/lib/quickStats";
+import { NO_QUICK_STATS } from "@/data/quickStats";
 
 export default function Encounter() {
   const c = useCharacter((s) => s.character);
@@ -60,12 +61,13 @@ export default function Encounter() {
   // with the SAME function the chips use, so the filter and the chips agree.
   // Rows that pass the action filter but have no quick stats at all are
   // counted, so the footnote can say they were hidden rather than dropping
-  // them silently.
+  // them silently. Features on the catalog's no-stats list are KNOWN not to
+  // deal damage (passives like Bonus Proficiencies), so they are not "unknown".
   let noStatsCount = 0;
   const dmgPass = (row: Parameters<typeof resolveQuickStats>[1]) => {
     if (!dmgOnly) return true;
     const stats = resolveQuickStats(c, row);
-    if (!stats) noStatsCount++;
+    if (!stats && !NO_QUICK_STATS.has(row.name)) noStatsCount++;
     return dealsDamage(stats);
   };
   const resources = c.resources

@@ -116,6 +116,26 @@ describe("Encounter Dmg filter", () => {
     expect(screen.getByText("2 options have no quick stats and aren't shown.")).toBeTruthy();
   });
 
+  it("does not count known passive features as missing stats", () => {
+    useCharacter.setState({
+      character: {
+        ...sampleWizard,
+        spellbook: [thunderwave],
+        cantrips: [],
+        innateSpells: [],
+        preparedSpells: ["Thunderwave"],
+        resources: [
+          { name: "Bonus Proficiencies", max: 0, used: 0, recharge: "manual" },
+        ],
+      },
+      activeCharacterId: "lyari",
+      customSpells: {},
+    });
+    render(<Encounter />);
+    fireEvent.click(dmgChip());
+    expect(screen.queryByText(/no quick stats/)).toBeNull();
+  });
+
   it("toggling Dmg off restores everything", () => {
     setup([thunderwave, healingWord, unknownSpell]);
     fireEvent.click(dmgChip());
