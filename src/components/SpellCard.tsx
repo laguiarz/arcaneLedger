@@ -5,6 +5,8 @@ import Icon from "./ui/Icon";
 import { SpellComponentsText } from "./SpellComponentsText";
 import { SCHOOL_COLORS, SCHOOL_ICONS, SPELL_LEVELS } from "@/lib/constants";
 import CustomSpellControls, { CustomChip } from "@/components/spells/CustomSpellControls";
+import AlwaysPreparedChip from "@/components/AlwaysPreparedChip";
+import { isAlwaysPrepared } from "@/lib/alwaysPrepared";
 
 interface Props {
   spell: Spell;
@@ -67,6 +69,7 @@ export default function SpellCard({
                 </span>
               )}
               {spell.source === "custom" && <CustomChip />}
+              {isAlwaysPrepared(spell) && <AlwaysPreparedChip spell={spell} />}
             </div>
             <div className="flex items-center gap-2">
               <Icon name={SCHOOL_ICONS[spell.school]} className="text-primary/70" />

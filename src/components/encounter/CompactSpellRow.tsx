@@ -2,6 +2,8 @@ import { useState, type ReactNode } from "react";
 import { useCharacter, freeCastsRemaining } from "@/store/character";
 import type { Spell, SpellLevel } from "@/types/character";
 import Icon from "../ui/Icon";
+import AlwaysPreparedChip from "../AlwaysPreparedChip";
+import { isAlwaysPrepared } from "@/lib/alwaysPrepared";
 import { SpellComponentsText } from "../SpellComponentsText";
 import { SCHOOL_COLORS, SCHOOL_ICONS, SPELL_LEVELS } from "@/lib/constants";
 
@@ -84,6 +86,7 @@ export default function CompactSpellRow({ spell }: { spell: Spell }) {
               <Icon name="auto_stories" size={12} className="text-outline" />
             </span>
           )}
+          {isAlwaysPrepared(spell) && <AlwaysPreparedChip spell={spell} compact />}
           {spell.source === "custom" && (
             <span
               title="You wrote this one"
