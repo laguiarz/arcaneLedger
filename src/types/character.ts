@@ -56,6 +56,19 @@ export interface Spell extends SpellBase {
    * lineage spells like High Elf Misty Step are 1/long rest.)
    */
   freeCastsPerLongRest?: number;
+  /**
+   * The spell is always prepared and does NOT count against the class's
+   * prepared-spell number (e.g. Lore Bard's Magical Discoveries, Cleric/Paladin
+   * domain and oath spells). It must still be listed in `preparedSpells`.
+   *
+   * Deliberately an explicit flag, not inferred from `source === "subclass"`:
+   * Eldritch Knight and Arcane Trickster get their whole Spellcasting from the
+   * subclass and those spells DO count, and the Wizard "Savant" features add
+   * free spellbook copies, not prepared spells.
+   */
+  alwaysPrepared?: boolean;
+  /** Short display label for the feature that grants the spell, e.g. "Lore 6". */
+  grantedBy?: string;
 }
 
 export type RechargeType = "long" | "short" | "dawn" | "manual";

@@ -5,6 +5,7 @@ import lyari from "../../public/characters/lyari.json";
 import type { Character } from "@/types/character";
 import { normalizeAbilities } from "./abilities";
 import { weaponAttackBonus, weaponDamageLabel } from "./weapons";
+import { formatSpellCount, isAlwaysPrepared } from "./alwaysPrepared";
 
 /**
  * Tests against the REAL library JSON, not a fixture.
@@ -41,6 +42,32 @@ describe.each(CHARACTERS)("%s.json", (_name, c) => {
     // mutate on a single click.
     const names = c.resources.map((r) => r.name);
     expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("lists every always-prepared spell in preparedSpells", () => {
+    // Encounter only shows spellbook spells that are in preparedSpells, so a
+    // flagged spell missing from the list would silently vanish from play.
+    for (const s of c.spellbook.filter(isAlwaysPrepared)) {
+      expect(c.preparedSpells, `${s.name} is always prepared but not listed`).toContain(s.name);
+    }
+  });
+});
+
+describe.each([
+  ["brunella", load(brunella)],
+  ["brunella-alt", load(brunellaAlt)],
+] as Array<[string, Character]>)("%s's Magical Discoveries", (_name, c) => {
+  it('counts her prepared levelled spells as "10 + 2"', () => {
+    const prepared = c.spellbook.filter((s) => s.level > 0 && c.preparedSpells.includes(s.name));
+    expect(formatSpellCount(prepared)).toBe("10 + 2");
+  });
+
+  it('flags Moonbeam and Revivify as always prepared, granted by "Lore 6"', () => {
+    for (const name of ["Moonbeam", "Revivify"]) {
+      const s = c.spellbook.find((x) => x.name === name);
+      expect(s?.alwaysPrepared, `${name} is not flagged`).toBe(true);
+      expect(s?.grantedBy).toBe("Lore 6");
+    }
   });
 });
 

@@ -13,14 +13,14 @@
       "name": "Brunella",
       "className": "Bard (Lore)",
       "level": 6,
-      "revision": "875a5f433dd3"
+      "revision": "d80ce7320ac0"
     },
     {
       "id": "brunella-alt",
       "name": "Brunella-Alt",
       "className": "Bard (Lore)",
       "level": 6,
-      "revision": "e8ff4a2609c3"
+      "revision": "dbea0563fa30"
     }
   ]
 }
