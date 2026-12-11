@@ -54,12 +54,13 @@ describe.each(CHARACTERS)("%s.json", (_name, c) => {
 });
 
 describe.each([
-  ["brunella", load(brunella)],
-  ["brunella-alt", load(brunellaAlt)],
-] as Array<[string, Character]>)("%s's Magical Discoveries", (_name, c) => {
-  it('counts her prepared levelled spells as "10 + 2"', () => {
+  // Bard 6 prepares 10, Bard 7 prepares 11; the "+ 2" is Magical Discoveries.
+  ["brunella", load(brunella), "10 + 2"],
+  ["brunella-alt", load(brunellaAlt), "11 + 2"],
+] as Array<[string, Character, string]>)("%s's Magical Discoveries", (_name, c, count) => {
+  it(`counts her prepared levelled spells as "${count}"`, () => {
     const prepared = c.spellbook.filter((s) => s.level > 0 && c.preparedSpells.includes(s.name));
-    expect(formatSpellCount(prepared)).toBe("10 + 2");
+    expect(formatSpellCount(prepared)).toBe(count);
   });
 
   it('flags Moonbeam and Revivify as always prepared, granted by "Lore 6"', () => {
@@ -183,8 +184,39 @@ describe("brunella-alt's spells", () => {
     expect(c.spellbook.find((s) => s.name === "Rope Trick")?.level).toBe(2);
   });
 
-  it("still prepares 10 + 2", () => {
-    expect(c.preparedSpells).toHaveLength(12);
+  // Bard 7: Prepared Spells column goes 10 -> 11, plus the two Magical
+  // Discoveries that don't count against it.
+  it("prepares 11 + 2", () => {
+    expect(c.preparedSpells).toHaveLength(13);
+  });
+
+  // User's pick at Bard 7, over Phantasmal Killer.
+  it("prepares Polymorph as her level-4 spell", () => {
+    expect(c.preparedSpells).toContain("Polymorph");
+    expect(c.spellbook.find((s) => s.name === "Polymorph")?.level).toBe(4);
+  });
+
+  it("keeps every prepared spell resolvable in the spellbook", () => {
+    const known = new Set(c.spellbook.map((s) => s.name));
+    for (const n of c.preparedSpells) expect(known, `${n} is prepared but unknown`).toContain(n);
+  });
+});
+
+describe("brunella-alt at Bard 7", () => {
+  const c = load(brunellaAlt);
+
+  it("is level 7 with 38 HP and seven hit dice", () => {
+    expect(c.level).toBe(7);
+    expect(c.hp.max).toBe(38);
+    expect(c.hitDice.max).toBe(7);
+  });
+
+  it("has 4/3/3/1 spell slots", () => {
+    expect(c.spellSlotsMax).toEqual({ 1: 4, 2: 3, 3: 3, 4: 1 });
+  });
+
+  it("has Countercharm as a reaction", () => {
+    expect(c.resources.find((r) => r.name === "Countercharm")?.actionType).toBe("reaction");
   });
 });
 
