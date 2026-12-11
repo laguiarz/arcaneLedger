@@ -2,7 +2,7 @@
   "name": "Brunella-Alt",
   "className": "Bard",
   "subclass": "Lore",
-  "level": 6,
+  "level": 7,
   "proficiencyBonus": 3,
   "abilities": {
     "str": { "base": 10, "featBonus": 0, "magicBonus": 0 },
@@ -17,13 +17,13 @@
     "cha"
   ],
   "hp": {
-    "max": 33,
-    "current": 33,
+    "max": 38,
+    "current": 38,
     "temp": 0
   },
   "hitDice": {
     "die": 8,
-    "max": 6,
+    "max": 7,
     "spent": 0
   },
   "ac": 14,
@@ -33,12 +33,14 @@
   "spellSlotsMax": {
     "1": 4,
     "2": 3,
-    "3": 3
+    "3": 3,
+    "4": 1
   },
   "spellSlots": {
     "1": 4,
     "2": 3,
-    "3": 3
+    "3": 3,
+    "4": 1
   },
   "cantrips": [
     {
@@ -180,7 +182,7 @@
       "range": "120 feet",
       "components": "V, S, M (a moonseed leaf)",
       "duration": "Concentration, up to 1 minute",
-      "desc": "A silvery beam of pale light shines down in a 5-foot-radius, 40-foot-high Cylinder centered on a point within range. Until the spell ends, Dim Light fills the Cylinder, and you can take a Magic action on later turns to move the Cylinder up to 60 feet.\n\tWhen the Cylinder appears, each creature in it makes a Constitution saving throw. On a failed save, a creature takes 2d10 Radiant damage, and if the creature is shape-shifted (as a result of the Polymorph spell, for example), it reverts to its true form and can't shape-shift until it leaves the Cylinder. On a successful save, a creature takes half as much damage only. A creature also makes this save when the spell's area moves into its space and when it enters the spell's area or ends its turn there. A creature makes this save only once per turn.\n\tUsing a Higher-Level Spell Slot. The damage increases by 1d10 for each spell slot level above 2.\n\nGranted by Magical Discoveries (College of Lore, level 6): a Druid spell that counts as a Bard spell for Brunella. It is ALWAYS prepared and does not count against her 10 prepared spells. Cast with Bard spell slots.\n\nSource: Player's Handbook 2024",
+      "desc": "A silvery beam of pale light shines down in a 5-foot-radius, 40-foot-high Cylinder centered on a point within range. Until the spell ends, Dim Light fills the Cylinder, and you can take a Magic action on later turns to move the Cylinder up to 60 feet.\n\tWhen the Cylinder appears, each creature in it makes a Constitution saving throw. On a failed save, a creature takes 2d10 Radiant damage, and if the creature is shape-shifted (as a result of the Polymorph spell, for example), it reverts to its true form and can't shape-shift until it leaves the Cylinder. On a successful save, a creature takes half as much damage only. A creature also makes this save when the spell's area moves into its space and when it enters the spell's area or ends its turn there. A creature makes this save only once per turn.\n\tUsing a Higher-Level Spell Slot. The damage increases by 1d10 for each spell slot level above 2.\n\nGranted by Magical Discoveries (College of Lore, level 6): a Druid spell that counts as a Bard spell for Brunella. It is ALWAYS prepared and does not count against her 11 prepared spells. Cast with Bard spell slots.\n\nSource: Player's Handbook 2024",
       "concentration": true,
       "source": "subclass",
       "alwaysPrepared": true,
@@ -238,10 +240,22 @@
       "range": "Touch",
       "components": "V, S, M (a diamond worth 300+ GP, which the spell consumes)",
       "duration": "Instantaneous",
-      "desc": "You touch a creature that has died within the last minute. That creature revives with 1 Hit Point. This spell can't revive a creature that has died of old age, nor does it restore any missing body parts.\n\nGranted by Magical Discoveries (College of Lore, level 6): a Cleric spell that counts as a Bard spell for Brunella. It is ALWAYS prepared and does not count against her 10 prepared spells. Cast with Bard spell slots — and it burns 300 gp of diamonds every time.\n\nSource: Player's Handbook 2024",
+      "desc": "You touch a creature that has died within the last minute. That creature revives with 1 Hit Point. This spell can't revive a creature that has died of old age, nor does it restore any missing body parts.\n\nGranted by Magical Discoveries (College of Lore, level 6): a Cleric spell that counts as a Bard spell for Brunella. It is ALWAYS prepared and does not count against her 11 prepared spells. Cast with Bard spell slots — and it burns 300 gp of diamonds every time.\n\nSource: Player's Handbook 2024",
       "source": "subclass",
       "alwaysPrepared": true,
       "grantedBy": "Lore 6"
+    },
+    {
+      "name": "Polymorph",
+      "level": 4,
+      "school": "Transmutation",
+      "castingTime": "Action",
+      "range": "60 feet",
+      "components": "V, S, M (a caterpillar cocoon)",
+      "duration": "Concentration, up to 1 hour",
+      "desc": "You attempt to transform a creature that you can see within range into a Beast. An unwilling target must succeed on a Wisdom saving throw to resist the effect. The spell has no effect on a Shapechanger or a creature with 0 Hit Points.\n\tThe transformation lasts for the duration or until the target dies. The new form can be any Beast with a Challenge Rating equal to or less than the target's (or the target's level, if it doesn't have a Challenge Rating). The target's game statistics are replaced by the stat block of the chosen Beast, but it retains its alignment, personality, creature type, Hit Points, and Hit Point Dice.\n\tThe target gains Temporary Hit Points equal to the Hit Points of the Beast form. These vanish if any remain when the spell ends, and the spell ends early on the target if it has no Temporary Hit Points left.\n\tThe target is limited in the actions it can perform by the anatomy of its new form, and it can't speak or cast spells. Its gear melds into the new form; it can't use or benefit from any of it.\n\nChosen at Bard 7 (over Phantasmal Killer).\n\nSource: Player's Handbook 2024 p. 308",
+      "concentration": true,
+      "source": "class"
     }
   ],
   "innateSpells": [
@@ -332,6 +346,7 @@
     "Mass Healing Word",
     "Rope Trick",
     "Astral Flood",
+    "Polymorph",
     "Moonbeam",
     "Revivify"
   ],
@@ -385,9 +400,18 @@
       "actionType": "reaction"
     },
     {
+      "name": "Countercharm",
+      "source": "Class feature",
+      "desc": "Bard L7: if you or a creature within 30 feet of you fails a saving throw against an effect that applies the Charmed or Frightened condition, you can take a Reaction to cause the save to be rerolled, and the new roll must be used.\n\nSource: Player's Handbook 2024 — Bard L7.",
+      "max": 0,
+      "used": 0,
+      "recharge": "manual",
+      "actionType": "reaction"
+    },
+    {
       "name": "Magical Discoveries",
       "source": "Subclass: College of Lore",
-      "desc": "Lore L6: you learn two spells of your choice from the Cleric, Druid or Wizard lists (a cantrip, or a spell of a level you have slots for). They count as Bard spells for you, are ALWAYS prepared and do not count against your 10 prepared spells. Whenever you gain a Bard level you may swap one of them.\n\nBrunella's picks: Moonbeam (Druid, level 2) and Revivify (Cleric, level 3) — both sit in the spellbook flagged as subclass spells and are cast with Bard spell slots. Revivify consumes 300 gp of diamonds per cast.",
+      "desc": "Lore L6: you learn two spells of your choice from the Cleric, Druid or Wizard lists (a cantrip, or a spell of a level you have slots for). They count as Bard spells for you, are ALWAYS prepared and do not count against your 11 prepared spells (Bard 7). Whenever you gain a Bard level you may swap one of them.\n\nBrunella's picks: Moonbeam (Druid, level 2) and Revivify (Cleric, level 3) — both sit in the spellbook flagged as subclass spells and are cast with Bard spell slots. Revivify consumes 300 gp of diamonds per cast.",
       "max": 0,
       "used": 0,
       "recharge": "manual"
@@ -426,5 +450,5 @@
     "investigation": { "proficient": true },
     "performance": { "proficient": true }
   },
-  "notes": "High Elf · Bard 6 (College of Lore) · Acolyte background. Spellcasting ability: Charisma (DC 15, attack +7). Saving throw proficiencies: Dexterity, Charisma. High Elf traits: Darkvision 60 ft, Fey Ancestry (Advantage vs. Charmed, immune to magical sleep), Trance (4-hour long rest), Keen Senses (Perception). DM rule (this campaign): every elf is proficient with the longbow and the longsword. Tool proficiency: Calligrapher's Supplies. Jack of All Trades (+1) already baked into initiative (+3)."
+  "notes": "High Elf · Bard 7 (College of Lore) · Acolyte background. Spellcasting ability: Charisma (DC 15, attack +7). Saving throw proficiencies: Dexterity, Charisma. High Elf traits: Darkvision 60 ft, Fey Ancestry (Advantage vs. Charmed, immune to magical sleep), Trance (4-hour long rest), Keen Senses (Perception). DM rule (this campaign): every elf is proficient with the longbow and the longsword. Tool proficiency: Calligrapher's Supplies. Jack of All Trades (+1) already baked into initiative (+3)."
 }

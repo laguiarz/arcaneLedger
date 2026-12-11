@@ -179,6 +179,11 @@ export const QUICK_STATS: Record<string, QuickStats> = {
     effect: "Steed, Speed 100 ft",
     note: "Ends if steed takes dmg",
   },
+  Polymorph: {
+    save: { ability: "wis", onSuccess: "none" },
+    effect: "Beast, CR ≤ target's CR/lvl",
+    note: "Temp HP = beast's HP",
+  },
   Revivify: {
     effect: "Dead ≤ 1 min → 1 HP",
     note: "Uses 300 gp diamond",
@@ -239,6 +244,10 @@ export const QUICK_STATS: Record<string, QuickStats> = {
   "Bardic Inspiration (DM variant)": {
     effect: "+d6 to a failed D20 Test",
     note: "60 ft · lasts 1 hour",
+  },
+  Countercharm: {
+    effect: "Reroll Charm/Fright save",
+    note: "You or ally within 30 ft",
   },
   "Cutting Words": {
     effect: "−BI die: dmg or D20 success",
